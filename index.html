@@ -292,6 +292,56 @@ textarea.muhasabah{
 }
 .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
+/* ===== READER OVERLAY ===== */
+.reader-overlay{
+  position:fixed; inset:0; z-index:200;
+  background:#1a140d;
+  display:none; flex-direction:column;
+}
+.reader-overlay.open{ display:flex; }
+.reader-top{
+  display:flex; align-items:center; gap:10px;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 12px;
+  border-bottom:1px solid #2e2419;
+  background:#1a140d;
+}
+.reader-top button{
+  background:none; border:1px solid #4a3c28; color:#d9c9a8;
+  border-radius:8px; padding:7px 11px; font-size:13px; font-family:inherit; flex-shrink:0;
+}
+.reader-title{ flex:1; min-width:0; font-size:13px; color:#b8a685; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.reader-font-controls{ display:flex; gap:4px; }
+
+.reader-body{ flex:1; overflow-y:auto; padding:22px 20px 30px; }
+
+.reader-setup{ max-width:480px; margin:0 auto; }
+.reader-setup p{ color:#b8a685; font-size:13.5px; line-height:1.7; }
+.reader-setup textarea{
+  width:100%; min-height:140px; background:#241b10; border:1px solid #4a3c28; color:#eadfc6;
+  border-radius:10px; padding:12px; font-size:14px; font-family:inherit; resize:vertical;
+}
+.reader-setup input[type=file]{ color:#b8a685; font-size:13px; margin:10px 0; }
+.reader-setup .btn-gold{ margin-top:10px; width:100%; }
+
+.reader-page{
+  max-width:620px; margin:0 auto;
+  font-family:Georgia,"Times New Roman",serif;
+  color:#ecdfc2;
+  line-height:1.85;
+  white-space:pre-wrap;
+}
+.reader-nav{
+  max-width:620px; margin:18px auto 0;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.reader-nav button{
+  background:#241b10; border:1px solid #4a3c28; color:#eadfc6;
+  border-radius:9px; padding:10px 16px; font-size:14px; font-family:inherit;
+}
+.reader-nav button:disabled{ opacity:.35; }
+.reader-nav .pageof{ font-size:12px; color:#8a7a5c; }
+.reader-clear{ background:none; border:none; color:#8a7a5c; font-size:11px; text-decoration:underline; margin-top:18px; display:block; }
+
 select.book-select{
   background:var(--card2); border:1px solid var(--line); color:var(--text);
   border-radius:9px; padding:10px 12px; font-size:14px; font-family:inherit; width:100%;
@@ -535,6 +585,19 @@ a.muted, .muted{ color:var(--text-dim); }
 
 <div class="toast" id="toast"></div>
 
+<!-- ================= READER OVERLAY ================= -->
+<div class="reader-overlay" id="readerOverlay">
+  <div class="reader-top">
+    <button id="readerBack">← Back</button>
+    <div class="reader-title" id="readerTitle"></div>
+    <div class="reader-font-controls">
+      <button id="fontMinus">A−</button>
+      <button id="fontPlus">A+</button>
+    </div>
+  </div>
+  <div class="reader-body" id="readerBody"></div>
+</div>
+
 <nav class="tabs">
   <button class="tab-btn active" data-view="today"><span class="ico">☾</span>Today</button>
   <button class="tab-btn" data-view="dhikr"><span class="ico">۞</span>Dhikr</button>
@@ -552,25 +615,55 @@ var STORAGE_KEY = "sulook_v1";
 var CHECK_ITEMS = ["tahajjud","fajr","morningAdhkar","dhuhr","asr","maghrib","eveningAdhkar","isha","quran","reading","muraqabah","muhasabah"];
 var KEEP_THRESHOLD = 6;
 
+// "Find it" links point only to legitimate sources: Project Gutenberg for texts that
+// are genuinely in the public domain, ghazali.org for Ghazali works released free by
+// their translators, and Open Library (archive.org's library catalog — borrowing/buying,
+// not a pirate site) for everything still in copyright.
+var GHAZALI_URL = "https://www.ghazali.org/";
+function gutenbergSearch(title){
+  return "https://www.gutenberg.org/ebooks/search/?query=" + encodeURIComponent(title);
+}
+function openLibrarySearch(title, author){
+  return "https://openlibrary.org/search?q=" + encodeURIComponent(title + " " + author);
+}
+
 var DEFAULT_BOOKS = [
-  { title:"Muhammad: His Life Based on the Earliest Sources", author:"Martin Lings", pages:360 },
-  { title:"The Beginning of Guidance (Bidāyat al-Hidāya)", author:"Imam al-Ghazali", pages:120 },
-  { title:"Purification of the Heart", author:"Hamza Yusuf", pages:200 },
-  { title:"The Alchemy of Happiness", author:"Imam al-Ghazali", pages:220 },
-  { title:"Socratic Logic", author:"Peter Kreeft", pages:400 },
-  { title:"Ihya Ulum al-Din — volumes on the heart", author:"Imam al-Ghazali", pages:500 },
-  { title:"The Study Quran", author:"Seyyed Hossein Nasr (ed.)", pages:2000 },
-  { title:"Nicomachean Ethics", author:"Aristotle", pages:300 },
-  { title:"The Sufi Path of Knowledge", author:"William Chittick (on Ibn Arabi)", pages:480 },
-  { title:"What the Seeker Needs", author:"Ibn Arabi", pages:150 },
-  { title:"Futuh al-Ghayb (Revelations of the Unseen)", author:"Abdul Qadir al-Jilani", pages:150 },
-  { title:"Al-Fath al-Rabbani (The Sublime Revelation)", author:"Abdul Qadir al-Jilani", pages:400 },
-  { title:"The Crisis of the Modern World", author:"René Guénon", pages:150 },
-  { title:"The Reign of Quantity and the Signs of the Times", author:"René Guénon", pages:280 },
-  { title:"The Devil's Delusion", author:"David Berlinski", pages:256 },
-  { title:"Nineteen Eighty-Four", author:"George Orwell", pages:328 },
-  { title:"Brave New World", author:"Aldous Huxley", pages:288 },
-  { title:"Plato — Apology, Phaedo & the Cave (Republic)", author:"Plato", pages:150 }
+  { title:"Muhammad: His Life Based on the Earliest Sources", author:"Martin Lings", pages:360,
+    find:{ url:openLibrarySearch("Muhammad His Life Based on the Earliest Sources","Martin Lings"), label:"Find a copy — Open Library ↗" } },
+  { title:"The Beginning of Guidance (Bidāyat al-Hidāya)", author:"Imam al-Ghazali", pages:120,
+    find:{ url:GHAZALI_URL, label:"Free translation — ghazali.org ↗" } },
+  { title:"Purification of the Heart", author:"Hamza Yusuf", pages:200,
+    find:{ url:openLibrarySearch("Purification of the Heart","Hamza Yusuf"), label:"Find a copy — Open Library ↗" } },
+  { title:"The Alchemy of Happiness", author:"Imam al-Ghazali", pages:220,
+    find:{ url:GHAZALI_URL, label:"Free translation — ghazali.org ↗" } },
+  { title:"Socratic Logic", author:"Peter Kreeft", pages:400,
+    find:{ url:openLibrarySearch("Socratic Logic","Peter Kreeft"), label:"Find a copy — Open Library ↗" } },
+  { title:"Ihya Ulum al-Din — volumes on the heart", author:"Imam al-Ghazali", pages:500,
+    find:{ url:GHAZALI_URL, label:"Free translations — ghazali.org ↗" } },
+  { title:"The Study Quran", author:"Seyyed Hossein Nasr (ed.)", pages:2000,
+    find:{ url:openLibrarySearch("The Study Quran","Seyyed Hossein Nasr"), label:"Find a copy — Open Library ↗" } },
+  { title:"Nicomachean Ethics", author:"Aristotle", pages:300,
+    find:{ url:gutenbergSearch("Nicomachean Ethics Aristotle"), label:"Free, public domain — Gutenberg ↗" } },
+  { title:"The Sufi Path of Knowledge", author:"William Chittick (on Ibn Arabi)", pages:480,
+    find:{ url:openLibrarySearch("The Sufi Path of Knowledge","Chittick"), label:"Find a copy — Open Library ↗" } },
+  { title:"What the Seeker Needs", author:"Ibn Arabi", pages:150,
+    find:{ url:openLibrarySearch("What the Seeker Needs","Ibn Arabi"), label:"Find a copy — Open Library ↗" } },
+  { title:"Futuh al-Ghayb (Revelations of the Unseen)", author:"Abdul Qadir al-Jilani", pages:150,
+    find:{ url:"https://archive.org/search?query=" + encodeURIComponent("Futuh al-Ghayb Jilani"), label:"Search — Internet Archive ↗" } },
+  { title:"Al-Fath al-Rabbani (The Sublime Revelation)", author:"Abdul Qadir al-Jilani", pages:400,
+    find:{ url:openLibrarySearch("Al-Fath al-Rabbani","Jilani"), label:"Find a copy — Open Library ↗" } },
+  { title:"The Crisis of the Modern World", author:"René Guénon", pages:150,
+    find:{ url:openLibrarySearch("The Crisis of the Modern World","Guenon"), label:"Find a copy — Open Library ↗" } },
+  { title:"The Reign of Quantity and the Signs of the Times", author:"René Guénon", pages:280,
+    find:{ url:openLibrarySearch("The Reign of Quantity","Guenon"), label:"Find a copy — Open Library ↗" } },
+  { title:"The Devil's Delusion", author:"David Berlinski", pages:256,
+    find:{ url:openLibrarySearch("The Devil's Delusion","Berlinski"), label:"Find a copy — Open Library ↗" } },
+  { title:"Nineteen Eighty-Four", author:"George Orwell", pages:328,
+    find:{ url:openLibrarySearch("Nineteen Eighty-Four","Orwell"), label:"Find a copy — Open Library ↗" } },
+  { title:"Brave New World", author:"Aldous Huxley", pages:288,
+    find:{ url:openLibrarySearch("Brave New World","Huxley"), label:"Find a copy — Open Library ↗" } },
+  { title:"Plato — Apology, Phaedo & the Cave (Republic)", author:"Plato", pages:150,
+    find:{ url:gutenbergSearch("Plato Jowett"), label:"Free, public domain — Gutenberg ↗" } }
 ];
 
 var DISEASES = [
@@ -669,6 +762,7 @@ function load(){
     state.zikrCounts = new Array(ZIKR_LIST.length).fill(0);
   }
   if(typeof state.zikrCurrent !== "number") state.zikrCurrent = 0;
+  if(!state.readerData) state.readerData = {};
   return state;
 }
 
@@ -899,7 +993,14 @@ function renderCurrentBook(){
     '<div class="row-between" style="margin-top:6px;">' +
       '<span class="small-dim">' + read + ' / ' + (book.pages||"?") + ' pages (' + pct + '%)</span>' +
       '<span class="small-dim">' + (finish === "finished" ? "Finished 🎉" : (finish ? "~" + finish : "log a few days to estimate")) + '</span>' +
+    '</div>' +
+    '<div class="row-between" style="margin-top:12px;gap:8px;">' +
+      (book.find ? '<a class="btn-ghost" style="flex:1;text-align:center;text-decoration:none;" target="_blank" rel="noopener" href="' + book.find.url + '">' + escapeHtml(book.find.label) + '</a>' : '<span></span>') +
+      '<button class="btn-ghost" style="flex:1;" data-open-reader="' + idx + '">📖 Open Reader</button>' +
     '</div>';
+  card.querySelector("[data-open-reader]").addEventListener("click", function(){
+    openReader(idx);
+  });
 }
 
 function renderQueue(){
@@ -915,7 +1016,9 @@ function renderQueue(){
       '<div class="info">' +
         '<div class="title">' + escapeHtml(book.title) + '</div>' +
         '<div class="author">' + escapeHtml(book.author) + '</div>' +
-        '<div class="prog">' + pct + '% · ' + read + '/' + (book.pages||"?") + ' pages</div>' +
+        '<div class="prog">' + pct + '% · ' + read + '/' + (book.pages||"?") + ' pages' +
+          (book.find ? ' · <a href="' + book.find.url + '" target="_blank" rel="noopener" style="color:var(--gold-dim);">find it ↗</a>' : '') +
+        '</div>' +
       '</div>' +
       '<button class="pick" data-pick="' + idx + '">' + (idx === state.currentBook ? "current" : "read this") + '</button>';
     card.appendChild(row);
@@ -952,6 +1055,146 @@ function renderRead(){
   renderQueue();
   renderLog();
 }
+
+/* ---------- READER (paste or upload your own text, read it in a calm dark view) ----------
+   This never fetches or stores anyone else's copyrighted text from the web — it only
+   reformats text YOU already have (pasted, or a .txt file from your device) so you're
+   not stuck reading on a stark white page. Nothing here is uploaded anywhere; it all
+   stays in this browser. */
+var READER_PAGE_SIZE = 1500;
+var READER_TEXT_SAVE_CAP = 4000000; // ~4MB — above this we keep the text for this session only
+var readerBookIndex = null;
+var readerSessionText = {}; // fallback in-memory store for books whose text was too big to persist
+
+function getReaderEntry(idx){
+  return state.readerData[idx] || null;
+}
+
+function paginateText(text){
+  var pages = [];
+  var i = 0;
+  var len = text.length;
+  while(i < len){
+    var end = Math.min(i + READER_PAGE_SIZE, len);
+    if(end < len){
+      var breakAt = text.lastIndexOf("\n", end);
+      if(breakAt <= i) breakAt = text.lastIndexOf(" ", end);
+      if(breakAt > i) end = breakAt;
+    }
+    pages.push(text.slice(i, end).trim());
+    i = end;
+  }
+  return pages.length ? pages : [""];
+}
+
+function openReader(idx){
+  readerBookIndex = idx;
+  document.getElementById("readerOverlay").classList.add("open");
+  document.getElementById("readerTitle").textContent = state.books[idx] ? state.books[idx].title : "";
+  renderReaderBody();
+}
+
+function closeReader(){
+  document.getElementById("readerOverlay").classList.remove("open");
+  readerBookIndex = null;
+}
+
+function loadTextForCurrentReaderBook(text){
+  var idx = readerBookIndex;
+  var entry = { pos:0, fontSize:17 };
+  if(text.length <= READER_TEXT_SAVE_CAP){
+    entry.text = text;
+    entry.sessionOnly = false;
+  } else {
+    readerSessionText[idx] = text;
+    entry.sessionOnly = true;
+  }
+  state.readerData[idx] = entry;
+  save();
+  renderReaderBody();
+}
+
+function renderReaderBody(){
+  var body = document.getElementById("readerBody");
+  var idx = readerBookIndex;
+  var entry = getReaderEntry(idx);
+  var text = entry ? (entry.sessionOnly ? readerSessionText[idx] : entry.text) : null;
+
+  if(!entry || (entry.sessionOnly && !text)){
+    body.innerHTML =
+      '<div class="reader-setup">' +
+        '<p>Paste the text of this book below, or load a .txt file from your device. ' +
+        'Nothing is uploaded — it stays only in this browser, formatted here so it\'s easier on the eyes than a plain white page.</p>' +
+        '<textarea id="readerPasteInput" placeholder="Paste text here..."></textarea>' +
+        '<input type="file" id="readerFileInput" accept=".txt,text/plain">' +
+        '<button class="btn-gold" id="readerLoadBtn">Start reading</button>' +
+      '</div>';
+    document.getElementById("readerLoadBtn").addEventListener("click", function(){
+      var pasted = document.getElementById("readerPasteInput").value;
+      var fileInput = document.getElementById("readerFileInput");
+      if(fileInput.files && fileInput.files[0]){
+        var reader = new FileReader();
+        reader.onload = function(e){ loadTextForCurrentReaderBook(String(e.target.result || "")); };
+        reader.readAsText(fileInput.files[0]);
+      } else if(pasted.trim()){
+        loadTextForCurrentReaderBook(pasted);
+      } else {
+        toast("Paste some text or choose a file first");
+      }
+    });
+    return;
+  }
+
+  var pages = paginateText(text);
+  if(entry.pos >= pages.length) entry.pos = pages.length - 1;
+  if(entry.pos < 0) entry.pos = 0;
+  var fontSize = entry.fontSize || 17;
+
+  body.innerHTML =
+    '<div class="reader-page" style="font-size:' + fontSize + 'px;">' + escapeHtml(pages[entry.pos]) + '</div>' +
+    '<div class="reader-nav">' +
+      '<button id="readerPrev"' + (entry.pos === 0 ? " disabled" : "") + '>‹ Prev</button>' +
+      '<span class="pageof">Page ' + (entry.pos + 1) + ' / ' + pages.length + '</span>' +
+      '<button id="readerNext"' + (entry.pos === pages.length - 1 ? " disabled" : "") + '>Next ›</button>' +
+    '</div>' +
+    '<button class="reader-clear" id="readerClearBtn">Clear this text and load something else</button>' +
+    (entry.sessionOnly ? '<div class="small-dim" style="text-align:center;margin-top:10px;color:#8a7a5c;">Large text — kept for this session only, to stay within browser storage limits.</div>' : '');
+
+  document.getElementById("readerPrev").addEventListener("click", function(){
+    entry.pos = Math.max(0, entry.pos - 1);
+    save();
+    renderReaderBody();
+    document.getElementById("readerBody").scrollTop = 0;
+  });
+  document.getElementById("readerNext").addEventListener("click", function(){
+    entry.pos = Math.min(pages.length - 1, entry.pos + 1);
+    save();
+    renderReaderBody();
+    document.getElementById("readerBody").scrollTop = 0;
+  });
+  document.getElementById("readerClearBtn").addEventListener("click", function(){
+    delete state.readerData[idx];
+    delete readerSessionText[idx];
+    save();
+    renderReaderBody();
+  });
+}
+
+document.getElementById("readerBack").addEventListener("click", closeReader);
+document.getElementById("fontPlus").addEventListener("click", function(){
+  var entry = getReaderEntry(readerBookIndex);
+  if(!entry) return;
+  entry.fontSize = Math.min(28, (entry.fontSize || 17) + 1);
+  save();
+  renderReaderBody();
+});
+document.getElementById("fontMinus").addEventListener("click", function(){
+  var entry = getReaderEntry(readerBookIndex);
+  if(!entry) return;
+  entry.fontSize = Math.max(13, (entry.fontSize || 17) - 1);
+  save();
+  renderReaderBody();
+});
 
 function escapeHtml(s){
   return String(s||"").replace(/[&<>"']/g, function(c){
