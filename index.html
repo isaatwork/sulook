@@ -187,6 +187,32 @@ h2.section-title:first-child{ margin-top:4px; }
 .wird-list.open{ display:block; }
 .wird-list .ar{ color:var(--text); font-size:17px; display:block; margin-bottom:1px; }
 
+/* ===== ZIKR LIST (from the Zikr Counter app) ===== */
+.zikr-tap{
+  width:150px; height:150px; border-radius:50%;
+  margin:6px auto 0;
+  display:block;
+  border:2px solid var(--gold-dim);
+  background:radial-gradient(circle, #233a2d, #141f1a);
+  color:var(--text);
+  font-size:17px; font-weight:700; letter-spacing:.04em;
+  font-family:inherit;
+}
+.zikr-tap:active{ transform:scale(.96); border-color:var(--gold); }
+
+.zikr-row{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:11px 2px;
+  border-bottom:1px solid var(--line);
+  background:none; border-left:none; border-right:none; border-top:none;
+  width:100%; text-align:left; font-family:inherit; color:var(--text);
+}
+.zikr-row:last-child{ border-bottom:none; }
+.zikr-row .zname{ flex:1; font-size:14px; line-height:1.4; }
+.zikr-row .zcount{ color:var(--gold-dim); font-variant-numeric:tabular-nums; font-size:13px; min-width:30px; text-align:right; }
+.zikr-row.active{ color:var(--gold); }
+.zikr-row.active .zcount{ color:var(--gold); }
+
 /* ===== READ ===== */
 .book-row{
   display:flex; align-items:center; gap:12px;
@@ -408,6 +434,21 @@ a.muted, .muted{ color:var(--text-dim); }
       </div>
     </div>
 
+    <h2 class="section-title">Your Zikr List</h2>
+    <div class="card" style="text-align:center;">
+      <div id="zikrName" style="font-size:16px;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 8px;"></div>
+      <div id="zikrCount" style="font-size:52px;font-weight:700;margin:2px 0 10px;font-variant-numeric:tabular-nums;"></div>
+      <button class="zikr-tap" id="zikrTapBtn">TAP</button>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;">
+        <button class="btn-ghost" id="zikrMinusBtn" style="flex:none;padding:9px 16px;">− 1</button>
+        <button class="btn-ghost" id="zikrResetBtn" style="flex:none;padding:9px 16px;">Reset this one</button>
+      </div>
+    </div>
+    <div class="card" id="zikrListCard" style="padding:4px 14px;"></div>
+    <div class="small-dim" style="text-align:center;margin:-4px 4px 16px;">
+      The same list as your Zikr Counter app. These are lifetime counts and never reset on their own.
+    </div>
+
   </section>
 
   <!-- ================= READ ================= -->
@@ -455,8 +496,8 @@ a.muted, .muted{ color:var(--text-dim); }
     <h2 class="section-title">This week's focus</h2>
     <div class="card" id="diseaseCard"></div>
 
-    <h2 class="section-title">Ikhlas — today's check</h2>
-    <div class="card quote-box" id="ikhlasQuote"></div>
+    <h2 class="section-title">Daily Teaching</h2>
+    <div class="card quote-box" id="teachingCard"></div>
 
     <h2 class="section-title">Tawbah</h2>
     <div class="card">
@@ -532,14 +573,40 @@ var DISEASES = [
   { name:"Love of praise", ar:"حب المدح", meaning:"Needing people's approval", cure:"Notice when praise makes you want to do more and blame makes you want to stop. That's the sign to work on." }
 ];
 
-var IKHLAS_QUOTES = [
+var TEACHINGS = [
   { q:"Does praise make you want to do more, and does blame make you want to stop? If so, keep working on it — that is the test of sincerity.", s:"Imam al-Ghazali" },
   { q:"The deed is small in form but great in weight when the heart behind it belongs only to Allah.", s:"Classical maxim" },
   { q:"Hide some of your good deeds completely — a charity, a night prayer — so no one knows but Allah.", s:"Practice from the Ihya" },
   { q:"Don't abandon a good deed out of fear of showing off. That too is a trick of the ego.", s:"Imam al-Ghazali" },
   { q:"Your desire to be alone, when Allah has placed you among means, is a hidden desire of the ego.", s:"Ibn Ata'illah" },
-  { q:"Intend your ordinary acts for Allah: study so you can serve, eat so you can worship, sleep so you have strength for prayer.", s:"Habib Umar's teaching on niyyah" },
-  { q:"A sin that leaves you humble and broken can be better than an act of obedience that leaves you proud.", s:"Ibn Ata'illah" }
+  { q:"Intend your ordinary acts for Allah: study so you can serve, eat so you can worship, sleep so you have strength for prayer.", s:"Habib Umar bin Hafiz — on niyyah" },
+  { q:"A sin that leaves you humble and broken can be better than an act of obedience that leaves you proud.", s:"Ibn Ata'illah" },
+  { q:"Treat a bad trait like a physical symptom: name it precisely — envy, pride, needing praise — then apply its specific cure, rather than feeling vaguely guilty.", s:"Shaykh Hamza Yusuf — on tazkiyah" },
+  { q:"Character is caught more than it's taught. Sit often with people whose company reminds you of Allah, and your own state will slowly rise to meet theirs.", s:"Habib Umar bin Hafiz — on suhba" },
+  { q:"Modern life is built to keep your attention everywhere except on what actually matters. Reclaiming a few unhurried minutes for Allah each day is a quiet act of resistance.", s:"Shaykh Abdal Hakim Murad — on modernity" },
+  { q:"Guard the five prayers like tent-pegs: pull one out and the whole structure you're relying on starts to sag, even if it isn't obvious yet.", s:"Habib Umar bin Hafiz — on the prayers" },
+  { q:"A civilization that measures everything in quantity — speed, output, data — forgets the sacred. Read this as a diagnosis of modern life, not a theology: your creed stays plainly Sunni.", s:"René Guénon — on modernity, read with care" },
+  { q:"Knowledge that never turns into action is a kind of madness — read a little, then go act on the one line that struck you today.", s:"Imam al-Ghazali — to his student" }
+];
+
+var ZIKR_LIST = [
+  "Astaghfirullah",
+  "Alhamdulillah",
+  "Allahu Akbar",
+  "Bismillah",
+  "Salawat",
+  "SubhanAllah",
+  "Ya Latif",
+  "Al-Mujib",
+  "Al-Wakil",
+  "Ya Fattah",
+  "Ya Allahu, Ya Razzaqu, Ya Wahhabu",
+  "Amanar-Rasul",
+  "La ilaha illallahu al-Malikul-Haqq-ul-Mubin",
+  "Rabbi inni lima anzalta ilayya min khayrin faqir",
+  "La hawla wa la quwwata illa billah",
+  "SubhanAllahi wa bihamdihi, SubhanAllahil-Azim",
+  "Innaka 'ala kulli shay'in qadir"
 ];
 
 var TOAST_TIMER = null;
@@ -573,6 +640,10 @@ function load(){
   if(typeof state.currentBook !== "number") state.currentBook = 0;
   if(!state.readLog) state.readLog = [];
   if(!state.lastTawbah) state.lastTawbah = null;
+  if(!Array.isArray(state.zikrCounts) || state.zikrCounts.length !== ZIKR_LIST.length){
+    state.zikrCounts = new Array(ZIKR_LIST.length).fill(0);
+  }
+  if(typeof state.zikrCurrent !== "number") state.zikrCurrent = 0;
   return state;
 }
 
@@ -723,6 +794,48 @@ document.querySelectorAll(".wird-toggle").forEach(function(btn){
   });
 });
 
+/* ---------- RENDER: ZIKR LIST (lifetime counts, from the Zikr Counter app) ---------- */
+function renderZikr(){
+  var cur = state.zikrCurrent;
+  document.getElementById("zikrName").textContent = ZIKR_LIST[cur];
+  document.getElementById("zikrCount").textContent = state.zikrCounts[cur];
+
+  var card = document.getElementById("zikrListCard");
+  card.innerHTML = "";
+  ZIKR_LIST.forEach(function(name, idx){
+    var row = document.createElement("button");
+    row.className = "zikr-row" + (idx === cur ? " active" : "");
+    row.innerHTML = '<span class="zname">' + escapeHtml(name) + '</span><span class="zcount">' + state.zikrCounts[idx] + '</span>';
+    row.addEventListener("click", function(){
+      state.zikrCurrent = idx;
+      save();
+      renderZikr();
+    });
+    card.appendChild(row);
+  });
+}
+
+document.getElementById("zikrTapBtn").addEventListener("click", function(){
+  state.zikrCounts[state.zikrCurrent]++;
+  save();
+  renderZikr();
+  if(navigator.vibrate) navigator.vibrate(8);
+});
+
+document.getElementById("zikrMinusBtn").addEventListener("click", function(){
+  if(state.zikrCounts[state.zikrCurrent] > 0){
+    state.zikrCounts[state.zikrCurrent]--;
+    save();
+    renderZikr();
+  }
+});
+
+document.getElementById("zikrResetBtn").addEventListener("click", function(){
+  state.zikrCounts[state.zikrCurrent] = 0;
+  save();
+  renderZikr();
+});
+
 /* ---------- RENDER: READ ---------- */
 function pagesReadForBook(idx){
   var total = 0;
@@ -864,8 +977,8 @@ function renderHeart(){
     '<div class="disease-ar arabic">' + d.ar + '</div>' +
     '<div class="disease-block"><b>This week, work on:</b> ' + d.cure + '</div>';
 
-  var q = IKHLAS_QUOTES[dayOfYear(new Date()) % IKHLAS_QUOTES.length];
-  document.getElementById("ikhlasQuote").innerHTML =
+  var q = TEACHINGS[dayOfYear(new Date()) % TEACHINGS.length];
+  document.getElementById("teachingCard").innerHTML =
     '“' + q.q + '”<div class="quote-src">— ' + q.s + '</div>';
 
   if(state.lastTawbah){
@@ -908,6 +1021,7 @@ document.querySelectorAll(".tab-btn").forEach(function(btn){
 var state = load();
 renderToday();
 renderDhikr();
+renderZikr();
 renderRead();
 renderHeart();
 
