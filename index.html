@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sulūk">
+<meta name="theme-color" content="#0c1411">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+
+<title>Sulūk — Daily Practice</title>
+
+<style>
+
+:root{
+  --bg:#0c1411;
+  --card:#141f1a;
+  --card2:#192620;
+  --line:#25362e;
+  --gold:#d4af37;
+  --gold-dim:#a6882c;
+  --text:#eef1ee;
+  --text-dim:#9fb0a8;
+  --good:#5fae7a;
+  --warn:#c97b4a;
+  --radius:16px;
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html{ background:var(--bg); }
+
+body{
+  margin:0; padding:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
+  overflow-x:hidden;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+}
+
+.arabic{
+  font-family:"Scheherazade New","Traditional Arabic","Geeza Pro",serif;
+}
+
+.container{
+  width:100%;
+  max-width:560px;
+  margin:0 auto;
+  padding:18px 18px 8px;
+}
+
+/* ===== HEADER ===== */
+header.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 4px 10px;
+}
+.brand{ display:flex; align-items:baseline; gap:10px; }
+.brand .ar{ font-size:26px; color:var(--gold); }
+.brand .en{ font-size:13px; color:var(--text-dim); letter-spacing:.06em; text-transform:uppercase; }
+.streak-badge{
+  display:flex; align-items:center; gap:6px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:6px 12px;
+  font-size:13px;
+  color:var(--gold);
+}
+.streak-badge b{ font-size:15px; }
+
+/* ===== TABS ===== */
+nav.tabs{
+  position:fixed;
+  bottom:0; left:0; right:0;
+  background:rgba(12,20,17,0.96);
+  backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);
+  display:flex;
+  padding-bottom:env(safe-area-inset-bottom);
+  z-index:50;
+}
+nav.tabs button{
+  flex:1;
+  background:none; border:none;
+  color:var(--text-dim);
+  font-size:11px;
+  padding:10px 2px 8px;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  font-family:inherit;
+}
+nav.tabs button .ico{ font-size:20px; line-height:1; }
+nav.tabs button.active{ color:var(--gold); }
+
+.view{ display:none; animation:fade .18s ease; }
+.view.active{ display:block; }
+@keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+h2.section-title{
+  font-size:14px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--gold-dim);
+  margin:22px 2px 10px;
+}
+h2.section-title:first-child{ margin-top:4px; }
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px;
+  margin-bottom:12px;
+}
+
+/* ===== RING ===== */
+.ring-wrap{ display:flex; align-items:center; gap:18px; }
+.ring{ width:84px; height:84px; flex-shrink:0; }
+.ring-text{ flex:1; }
+.ring-text .big{ font-size:22px; font-weight:600; }
+.ring-text .small{ font-size:12px; color:var(--text-dim); margin-top:2px; }
+
+/* ===== CHECKLIST ===== */
+.check-row{
+  display:flex; align-items:center; gap:12px;
+  padding:11px 2px;
+  border-bottom:1px solid var(--line);
+}
+.check-row:last-child{ border-bottom:none; }
+.check-row .box{
+  width:24px; height:24px; border-radius:7px;
+  border:1.5px solid var(--gold-dim);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+  font-size:14px;
+  color:var(--bg);
+  transition:background .15s, border-color .15s;
+}
+.check-row .box.on{ background:var(--gold); border-color:var(--gold); }
+.check-row .label{ flex:1; font-size:15px; }
+.check-row .label .sub{ display:block; font-size:11px; color:var(--text-dim); margin-top:1px; }
+.check-row.done .label{ color:var(--text-dim); text-decoration:line-through; text-decoration-color:var(--line); }
+
+.group-label{
+  font-size:11px; color:var(--text-dim); letter-spacing:.05em; text-transform:uppercase;
+  margin:14px 2px 2px;
+}
+.group-label:first-child{ margin-top:0; }
+
+/* ===== DHIKR ===== */
+.counter-card{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px;
+}
+.counter-info .name{ font-size:16px; font-weight:600; }
+.counter-info .target{ font-size:12px; color:var(--text-dim); margin-top:2px; }
+.counter-btn{
+  width:64px; height:64px; border-radius:50%;
+  background:var(--card2);
+  border:1.5px solid var(--gold-dim);
+  color:var(--gold);
+  font-size:20px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  font-family:inherit;
+  flex-shrink:0;
+}
+.counter-btn:active{ background:var(--gold); color:var(--bg); }
+.counter-btn.maxed{ background:var(--gold); color:var(--bg); border-color:var(--gold); }
+.counter-reset{
+  background:none; border:none; color:var(--text-dim);
+  font-size:11px; text-decoration:underline; padding:4px; font-family:inherit;
+}
+
+.wird-box{ margin-top:6px; }
+.wird-toggle{
+  background:none; border:none; color:var(--gold-dim);
+  font-size:12px; padding:6px 2px; font-family:inherit; text-align:left; width:100%;
+}
+.wird-list{ display:none; font-size:13px; color:var(--text-dim); line-height:1.7; padding:4px 2px 0; }
+.wird-list.open{ display:block; }
+.wird-list .ar{ color:var(--text); font-size:17px; display:block; margin-bottom:1px; }
+
+/* ===== READ ===== */
+.book-row{
+  display:flex; align-items:center; gap:12px;
+  padding:12px 2px;
+  border-bottom:1px solid var(--line);
+}
+.book-row:last-child{ border-bottom:none; }
+.book-row .num{
+  width:26px; height:26px; border-radius:50%;
+  background:var(--card2); border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; color:var(--text-dim); flex-shrink:0;
+}
+.book-row.current .num{ background:var(--gold); color:var(--bg); border-color:var(--gold); }
+.book-row .info{ flex:1; min-width:0; }
+.book-row .title{ font-size:14.5px; }
+.book-row .author{ font-size:12px; color:var(--text-dim); }
+.book-row .prog{ font-size:11px; color:var(--gold-dim); margin-top:3px; }
+.book-row .pick{
+  background:none; border:1px solid var(--gold-dim); color:var(--gold-dim);
+  border-radius:8px; padding:5px 10px; font-size:11px; font-family:inherit; flex-shrink:0;
+}
+.book-row.current .pick{ background:var(--gold); color:var(--bg); border-color:var(--gold); }
+
+.bar-track{ height:6px; border-radius:4px; background:var(--card2); overflow:hidden; margin-top:6px; }
+.bar-fill{ height:100%; background:var(--gold); border-radius:4px; }
+
+.log-form{ display:flex; flex-direction:column; gap:8px; }
+.log-form input[type=number]{
+  background:var(--card2); border:1px solid var(--line); color:var(--text);
+  border-radius:9px; padding:10px 12px; font-size:15px; font-family:inherit; width:100%;
+}
+.log-form textarea{
+  background:var(--card2); border:1px solid var(--line); color:var(--text);
+  border-radius:9px; padding:10px 12px; font-size:14px; font-family:inherit; width:100%;
+  resize:vertical; min-height:56px;
+}
+.log-form label{ font-size:12px; color:var(--text-dim); }
+.btn-gold{
+  background:var(--gold); color:var(--bg); border:none; border-radius:10px;
+  padding:11px; font-size:14.5px; font-weight:700; font-family:inherit;
+}
+.btn-ghost{
+  background:none; color:var(--text-dim); border:1px solid var(--line); border-radius:10px;
+  padding:9px; font-size:13px; font-family:inherit;
+}
+
+.log-entry{ padding:10px 2px; border-bottom:1px solid var(--line); }
+.log-entry:last-child{ border-bottom:none; }
+.log-entry .meta{ font-size:11px; color:var(--text-dim); display:flex; justify-content:space-between; }
+.log-entry .note{ font-size:14px; margin-top:3px; }
+.empty-note{ font-size:13px; color:var(--text-dim); padding:6px 2px; }
+
+/* ===== HEART ===== */
+.quote-box{ font-size:15px; line-height:1.6; font-style:italic; color:var(--text); }
+.quote-src{ font-size:12px; color:var(--gold-dim); margin-top:8px; text-align:right; }
+
+.disease-name{ font-size:17px; font-weight:700; color:var(--gold); }
+.disease-ar{ font-size:16px; color:var(--text-dim); margin:2px 0 8px; }
+.disease-block{ font-size:13px; color:var(--text-dim); margin-top:8px; }
+.disease-block b{ color:var(--text); }
+
+.tawbah-steps{ font-size:14px; line-height:1.9; padding-left:18px; margin:6px 0 0; color:var(--text-dim); }
+.tawbah-steps b{ color:var(--text); }
+
+textarea.muhasabah{
+  width:100%; background:var(--card2); border:1px solid var(--line); color:var(--text);
+  border-radius:10px; padding:12px; font-size:14.5px; font-family:inherit; min-height:110px; resize:vertical;
+}
+.prompt-q{ font-size:12.5px; color:var(--gold-dim); margin:10px 0 4px; }
+
+.toast{
+  position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(10px);
+  background:var(--gold); color:var(--bg); font-size:13px; font-weight:600;
+  padding:9px 18px; border-radius:999px; opacity:0; pointer-events:none;
+  transition:opacity .2s, transform .2s; z-index:100; white-space:nowrap;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+select.book-select{
+  background:var(--card2); border:1px solid var(--line); color:var(--text);
+  border-radius:9px; padding:10px 12px; font-size:14px; font-family:inherit; width:100%;
+}
+
+a.muted, .muted{ color:var(--text-dim); }
+.row-between{ display:flex; justify-content:space-between; align-items:center; }
+.small-dim{ font-size:12px; color:var(--text-dim); }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="top">
+    <div class="brand">
+      <span class="ar arabic">سلوك</span>
+      <span class="en">Sulūk</span>
+    </div>
+    <div class="streak-badge">🔥 <b id="streakNum">0</b> <span>day streak</span></div>
+  </header>
+
+  <!-- ================= TODAY ================= -->
+  <section class="view active" id="view-today">
+
+    <div class="card ring-wrap">
+      <svg class="ring" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#192620" stroke-width="10"/>
+        <circle id="ringProgress" cx="50" cy="50" r="42" fill="none" stroke="#d4af37" stroke-width="10"
+          stroke-linecap="round" transform="rotate(-90 50 50)"
+          stroke-dasharray="264" stroke-dashoffset="264"/>
+        <text x="50" y="56" text-anchor="middle" fill="#eef1ee" font-size="22" font-weight="600" id="ringLabel">0/12</text>
+      </svg>
+      <div class="ring-text">
+        <div class="big" id="todayDateLabel">Today</div>
+        <div class="small">Mark what you complete as the day goes. A day counts toward your streak at 6 of 12.</div>
+      </div>
+    </div>
+
+    <div class="group-label">Before Fajr</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="check-row" data-item="tahajjud" role="checkbox" aria-checked="false" tabindex="0">
+        <div class="box"></div>
+        <div class="label">Tahajjud<span class="sub">A few rak'ahs + istighfar, before dawn</span></div>
+      </div>
+    </div>
+
+    <div class="group-label">Prayers &amp; Adhkar</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="check-row" data-item="fajr" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Fajr</div></div>
+      <div class="check-row" data-item="morningAdhkar" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Morning adhkar<span class="sub">Wird al-Latif or Ayat al-Kursi + the three Quls</span></div></div>
+      <div class="check-row" data-item="dhuhr" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Dhuhr</div></div>
+      <div class="check-row" data-item="asr" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Asr</div></div>
+      <div class="check-row" data-item="maghrib" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Maghrib</div></div>
+      <div class="check-row" data-item="eveningAdhkar" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Evening adhkar<span class="sub">Ratib al-Haddad or your evening wird</span></div></div>
+      <div class="check-row" data-item="isha" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Isha</div></div>
+    </div>
+
+    <div class="group-label">Knowledge</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="check-row" data-item="quran" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Qur'an<span class="sub">At least one page, with presence</span></div></div>
+      <div class="check-row" data-item="reading" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Reading<span class="sub">5 pages of your current book — see Read tab</span></div></div>
+    </div>
+
+    <div class="group-label">The Heart</div>
+    <div class="card" style="padding:4px 14px;">
+      <div class="check-row" data-item="muraqabah" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Muraqabah<span class="sub">"Allahu ma'i, Allahu nazirun ilayya, Allahu shahidun 'alayya"</span></div></div>
+      <div class="check-row" data-item="muhasabah" role="checkbox" aria-checked="false" tabindex="0"><div class="box"></div><div class="label">Night muhasabah<span class="sub">Write it in the Heart tab</span></div></div>
+    </div>
+
+    <div class="card small-dim" style="text-align:center;">
+      Longest streak: <b id="longestStreak" style="color:var(--gold-dim)">0</b> days &nbsp;·&nbsp; "The most beloved deeds to Allah are the most consistent, even if small."
+    </div>
+
+  </section>
+
+  <!-- ================= DHIKR ================= -->
+  <section class="view" id="view-dhikr">
+
+    <h2 class="section-title">Daily Adhkar</h2>
+
+    <div class="card counter-card">
+      <div class="counter-info">
+        <div class="name">Astaghfirullah</div>
+        <div class="target"><span id="cnt-istighfar">0</span> / 100</div>
+      </div>
+      <button class="counter-btn" data-counter="istighfar">+1</button>
+    </div>
+
+    <div class="card counter-card">
+      <div class="counter-info">
+        <div class="name">Salawat on the Prophet ﷺ</div>
+        <div class="target"><span id="cnt-salawat">0</span> / 100</div>
+      </div>
+      <button class="counter-btn" data-counter="salawat">+1</button>
+    </div>
+
+    <div class="card counter-card">
+      <div class="counter-info">
+        <div class="name">Lā ilāha illallāh</div>
+        <div class="target"><span id="cnt-tahlil">0</span> / 100</div>
+      </div>
+      <button class="counter-btn" data-counter="tahlil">+1</button>
+    </div>
+
+    <div class="row-between" style="padding:2px 6px;">
+      <span class="small-dim">Counts reset each new day</span>
+      <button class="counter-reset" id="resetCounters">reset today</button>
+    </div>
+
+    <h2 class="section-title">Reference</h2>
+
+    <div class="card wird-box">
+      <button class="wird-toggle" data-wird="morning">▸ Morning adhkar — what's in it</button>
+      <div class="wird-list" id="wird-morning">
+        <span class="ar arabic">آية الكرسي</span>Ayat al-Kursi (once)<br><br>
+        <span class="ar arabic">قل هو الله أحد</span>Surah al-Ikhlas ×3<br>
+        <span class="ar arabic">قل أعوذ برب الفلق</span>Surah al-Falaq ×3<br>
+        <span class="ar arabic">قل أعوذ برب الناس</span>Surah an-Nas ×3<br><br>
+        <span class="ar arabic">سيد الاستغفار</span>Sayyid al-Istighfar, once<br><br>
+        Or the full <b>Wird al-Latif</b> of Imam al-Haddad, if you have it.
+      </div>
+    </div>
+
+    <div class="card wird-box">
+      <button class="wird-toggle" data-wird="evening">▸ Evening adhkar — what's in it</button>
+      <div class="wird-list" id="wird-evening">
+        Same core (Ayat al-Kursi, the three Quls) after Asr or Maghrib.<br><br>
+        Or recite <b>Ratib al-Haddad</b> in full if you have it — it's the standard Ba'Alawi evening litany.
+      </div>
+    </div>
+
+    <div class="card wird-box">
+      <button class="wird-toggle" data-wird="muraqabah">▸ Muraqabah phrase</button>
+      <div class="wird-list" id="wird-muraqabah">
+        <span class="ar arabic">اللهُ معي، اللهُ ناظرٌ إليّ، اللهُ شاهدٌ عليّ</span>
+        "Allahu ma'i, Allahu nazirun ilayya, Allahu shahidun 'alayya"<br><br>
+        "Allah is with me, Allah sees me, Allah witnesses me." Sit quietly for a few minutes and repeat it silently, then carry the awareness into your day.
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ================= READ ================= -->
+  <section class="view" id="view-read">
+
+    <h2 class="section-title">Now reading</h2>
+    <div class="card" id="currentBookCard"></div>
+
+    <h2 class="section-title">Log today's pages</h2>
+    <div class="card">
+      <div class="log-form">
+        <div>
+          <label>Pages read today</label>
+          <input type="number" id="pagesInput" min="0" placeholder="5">
+        </div>
+        <div>
+          <label>One line — a takeaway and an action</label>
+          <textarea id="noteInput" placeholder="e.g. Envy = objecting to Allah's distribution. Today: du'a for the person I envy."></textarea>
+        </div>
+        <button class="btn-gold" id="logPagesBtn">Log &amp; mark today's reading done</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Your queue</h2>
+    <div class="card" id="queueCard" style="padding:4px 14px;"></div>
+
+    <h2 class="section-title">Add a book</h2>
+    <div class="card">
+      <div class="log-form">
+        <input type="text" id="newBookTitle" placeholder="Title" style="background:#192620;border:1px solid #25362e;color:#eef1ee;border-radius:9px;padding:10px 12px;font-size:14px;">
+        <input type="text" id="newBookAuthor" placeholder="Author" style="background:#192620;border:1px solid #25362e;color:#eef1ee;border-radius:9px;padding:10px 12px;font-size:14px;">
+        <input type="number" id="newBookPages" placeholder="Total pages" style="background:#192620;border:1px solid #25362e;color:#eef1ee;border-radius:9px;padding:10px 12px;font-size:14px;">
+        <button class="btn-ghost" id="addBookBtn">Add to queue</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Your notes</h2>
+    <div class="card" id="logList"></div>
+
+  </section>
+
+  <!-- ================= HEART ================= -->
+  <section class="view" id="view-heart">
+
+    <h2 class="section-title">This week's focus</h2>
+    <div class="card" id="diseaseCard"></div>
+
+    <h2 class="section-title">Ikhlas — today's check</h2>
+    <div class="card quote-box" id="ikhlasQuote"></div>
+
+    <h2 class="section-title">Tawbah</h2>
+    <div class="card">
+      <ol class="tawbah-steps">
+        <li><b>Stop</b> the sin now.</li>
+        <li>Feel real <b>regret</b> — the regret itself is the tawbah.</li>
+        <li><b>Resolve</b> never to return to it.</li>
+        <li>If someone was wronged, <b>restore their right</b> or ask forgiveness.</li>
+      </ol>
+      <div class="row-between" style="margin-top:12px;">
+        <span class="small-dim" id="lastTawbahLabel">Not logged yet</span>
+        <button class="btn-ghost" id="tawbahBtn">I repent — log it</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Night muhasabah</h2>
+    <div class="card">
+      <div class="prompt-q">What good did I do today?</div>
+      <div class="prompt-q">Where did I fall short?</div>
+      <div class="prompt-q">What's my intention for tomorrow?</div>
+      <textarea class="muhasabah" id="muhasabahInput" placeholder="Write freely..." style="margin-top:6px;"></textarea>
+      <div class="row-between" style="margin-top:10px;">
+        <span class="small-dim" id="muhasabahSaved"></span>
+        <button class="btn-gold" id="saveMuhasabahBtn">Save &amp; mark done</button>
+      </div>
+    </div>
+
+    <div class="card small-dim" style="text-align:center;">
+      "A sin that leaves you humble can be better than an act of obedience that leaves you proud." — Ibn Ata'illah
+    </div>
+
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-view="today"><span class="ico">☾</span>Today</button>
+  <button class="tab-btn" data-view="dhikr"><span class="ico">۞</span>Dhikr</button>
+  <button class="tab-btn" data-view="read"><span class="ico">📖</span>Read</button>
+  <button class="tab-btn" data-view="heart"><span class="ico">✦</span>Heart</button>
+</nav>
+
+<script>
+(function(){
+
+"use strict";
+
+var STORAGE_KEY = "sulook_v1";
+
+var CHECK_ITEMS = ["tahajjud","fajr","morningAdhkar","dhuhr","asr","maghrib","eveningAdhkar","isha","quran","reading","muraqabah","muhasabah"];
+var KEEP_THRESHOLD = 6;
+
+var DEFAULT_BOOKS = [
+  { title:"Muhammad: His Life Based on the Earliest Sources", author:"Martin Lings", pages:360 },
+  { title:"The Beginning of Guidance (Bidāyat al-Hidāya)", author:"Imam al-Ghazali", pages:120 },
+  { title:"Purification of the Heart", author:"Hamza Yusuf", pages:200 },
+  { title:"The Alchemy of Happiness", author:"Imam al-Ghazali", pages:220 },
+  { title:"Socratic Logic", author:"Peter Kreeft", pages:400 }
+];
+
+var DISEASES = [
+  { name:"Kibr", ar:"الكِبر", meaning:"Arrogance", cure:"Remember your origin — a drop of fluid — and your end, a corpse. Every gift you have is lent to you." },
+  { name:"Riya", ar:"الرياء", meaning:"Showing off", cure:"Hide a good deed completely this week: give charity or pray a night prayer that nobody but Allah knows of." },
+  { name:"Hasad", ar:"الحسد", meaning:"Envy", cure:"Envy objects to how Allah distributed His gifts. When you notice it, make du'a for that person by name." },
+  { name:"Ghadab", ar:"الغضب", meaning:"Anger", cure:"When angry, sit if standing, lie down if sitting, and say 'A'udhu billahi min ash-shaytanir-rajim.'" },
+  { name:"Hubb al-Dunya", ar:"حب الدنيا", meaning:"Love of the world", cure:"Ask before each purchase: does this serve my akhirah, or just my ego? Give away one thing you don't need." },
+  { name:"Bukhl", ar:"البخل", meaning:"Stinginess", cure:"Give something away today before you're asked — even something small." },
+  { name:"Ghurur", ar:"الغرور", meaning:"Self-delusion", cure:"Write down three favours Allah did for you that you take credit for yourself." },
+  { name:"Su' al-Dhann", ar:"سوء الظن", meaning:"Bad opinion of others", cure:"Catch one uncharitable assumption about someone this week and replace it with a better one out loud." },
+  { name:"Ghibah", ar:"الغيبة", meaning:"Backbiting", cure:"If you slip, stop mid-sentence. Make istighfar for the person, and for yourself." },
+  { name:"Love of praise", ar:"حب المدح", meaning:"Needing people's approval", cure:"Notice when praise makes you want to do more and blame makes you want to stop. That's the sign to work on." }
+];
+
+var IKHLAS_QUOTES = [
+  { q:"Does praise make you want to do more, and does blame make you want to stop? If so, keep working on it — that is the test of sincerity.", s:"Imam al-Ghazali" },
+  { q:"The deed is small in form but great in weight when the heart behind it belongs only to Allah.", s:"Classical maxim" },
+  { q:"Hide some of your good deeds completely — a charity, a night prayer — so no one knows but Allah.", s:"Practice from the Ihya" },
+  { q:"Don't abandon a good deed out of fear of showing off. That too is a trick of the ego.", s:"Imam al-Ghazali" },
+  { q:"Your desire to be alone, when Allah has placed you among means, is a hidden desire of the ego.", s:"Ibn Ata'illah" },
+  { q:"Intend your ordinary acts for Allah: study so you can serve, eat so you can worship, sleep so you have strength for prayer.", s:"Habib Umar's teaching on niyyah" },
+  { q:"A sin that leaves you humble and broken can be better than an act of obedience that leaves you proud.", s:"Ibn Ata'illah" }
+];
+
+var TOAST_TIMER = null;
+
+function todayKey(d){
+  d = d || new Date();
+  var y = d.getFullYear();
+  var m = String(d.getMonth()+1).padStart(2,"0");
+  var da = String(d.getDate()).padStart(2,"0");
+  return y + "-" + m + "-" + da;
+}
+
+function dayOfYear(d){
+  var start = new Date(d.getFullYear(),0,0);
+  var diff = d - start;
+  return Math.floor(diff / 86400000);
+}
+
+function weekIndex(d){
+  return Math.floor(dayOfYear(d) / 7);
+}
+
+function load(){
+  var raw = null;
+  try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){}
+  var state;
+  try{ state = raw ? JSON.parse(raw) : null; }catch(e){ state = null; }
+  if(!state) state = {};
+  if(!state.days) state.days = {};
+  if(!state.books) state.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS)).map(function(b){ return Object.assign({ pagesRead:0 }, b); });
+  if(typeof state.currentBook !== "number") state.currentBook = 0;
+  if(!state.readLog) state.readLog = [];
+  if(!state.lastTawbah) state.lastTawbah = null;
+  return state;
+}
+
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+function getDay(key){
+  if(!state.days[key]){
+    state.days[key] = { checklist:{}, dhikr:{ istighfar:0, salawat:0, tahlil:0 }, note:"" };
+  }
+  if(!state.days[key].dhikr) state.days[key].dhikr = { istighfar:0, salawat:0, tahlil:0 };
+  if(!state.days[key].checklist) state.days[key].checklist = {};
+  return state.days[key];
+}
+
+function countChecked(day){
+  var n = 0;
+  CHECK_ITEMS.forEach(function(k){ if(day.checklist[k]) n++; });
+  return n;
+}
+
+function isKept(key){
+  var d = state.days[key];
+  if(!d) return false;
+  return countChecked(d) >= KEEP_THRESHOLD;
+}
+
+function computeStreak(){
+  var cur = 0;
+  var cursor = new Date();
+  // include today only if it already qualifies
+  if(isKept(todayKey(cursor))) cur = 1;
+  cursor.setDate(cursor.getDate()-1);
+  while(isKept(todayKey(cursor))){
+    cur++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+  // longest
+  var longest = 0, running = 0;
+  var keys = Object.keys(state.days).sort();
+  keys.forEach(function(k){
+    if(isKept(k)){ running++; if(running>longest) longest = running; }
+    else { running = 0; }
+  });
+  if(cur > longest) longest = cur;
+  return { current: cur, longest: longest };
+}
+
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(TOAST_TIMER);
+  TOAST_TIMER = setTimeout(function(){ el.classList.remove("show"); }, 1600);
+}
+
+/* ---------- TABS ---------- */
+function showView(name){
+  document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+  document.getElementById("view-" + name).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(function(b){
+    b.classList.toggle("active", b.dataset.view === name);
+  });
+}
+
+/* ---------- RENDER: TODAY ---------- */
+function renderToday(){
+  var key = todayKey();
+  var day = getDay(key);
+
+  document.getElementById("todayDateLabel").textContent =
+    new Date().toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" });
+
+  document.querySelectorAll("#view-today .check-row").forEach(function(row){
+    var id = row.dataset.item;
+    var on = !!day.checklist[id];
+    row.querySelector(".box").classList.toggle("on", on);
+    row.querySelector(".box").textContent = on ? "✓" : "";
+    row.classList.toggle("done", on);
+    row.setAttribute("aria-checked", on ? "true" : "false");
+  });
+
+  var n = countChecked(day);
+  var pct = n / CHECK_ITEMS.length;
+  var circumference = 264;
+  var offset = circumference * (1 - pct);
+  document.getElementById("ringProgress").setAttribute("stroke-dashoffset", offset.toFixed(1));
+  document.getElementById("ringLabel").textContent = n + "/" + CHECK_ITEMS.length;
+
+  var s = computeStreak();
+  document.getElementById("streakNum").textContent = s.current;
+  document.getElementById("longestStreak").textContent = s.longest;
+}
+
+function toggleChecklistItem(row){
+  var id = row.dataset.item;
+  var day = getDay(todayKey());
+  day.checklist[id] = !day.checklist[id];
+  save();
+  renderToday();
+}
+
+document.querySelectorAll("#view-today .check-row").forEach(function(row){
+  row.addEventListener("click", function(){ toggleChecklistItem(row); });
+  row.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){
+      e.preventDefault();
+      toggleChecklistItem(row);
+    }
+  });
+});
+
+/* ---------- RENDER: DHIKR ---------- */
+function renderDhikr(){
+  var day = getDay(todayKey());
+  ["istighfar","salawat","tahlil"].forEach(function(k){
+    document.getElementById("cnt-" + k).textContent = day.dhikr[k] || 0;
+    var btn = document.querySelector('[data-counter="' + k + '"]');
+    btn.classList.toggle("maxed", (day.dhikr[k]||0) >= 100);
+  });
+}
+
+document.querySelectorAll(".counter-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var k = btn.dataset.counter;
+    var day = getDay(todayKey());
+    day.dhikr[k] = (day.dhikr[k] || 0) + 1;
+    save();
+    renderDhikr();
+    if(navigator.vibrate) navigator.vibrate(8);
+  });
+});
+
+document.getElementById("resetCounters").addEventListener("click", function(){
+  var day = getDay(todayKey());
+  day.dhikr = { istighfar:0, salawat:0, tahlil:0 };
+  save();
+  renderDhikr();
+});
+
+document.querySelectorAll(".wird-toggle").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var id = btn.dataset.wird;
+    var list = document.getElementById("wird-" + id);
+    var open = list.classList.toggle("open");
+    btn.textContent = (open ? "▾ " : "▸ ") + btn.textContent.slice(2);
+  });
+});
+
+/* ---------- RENDER: READ ---------- */
+function pagesReadForBook(idx){
+  var total = 0;
+  state.readLog.forEach(function(e){ if(e.bookIndex === idx) total += e.pages; });
+  // clamp to book total just for display safety
+  return total;
+}
+
+function estimateFinish(idx){
+  var book = state.books[idx];
+  var entries = state.readLog.filter(function(e){ return e.bookIndex === idx; });
+  if(entries.length === 0) return null;
+  var sum = entries.reduce(function(a,e){ return a + e.pages; }, 0);
+  var avg = sum / entries.length;
+  if(avg <= 0) avg = 5;
+  var remaining = Math.max(0, book.pages - pagesReadForBook(idx));
+  if(remaining === 0) return "finished";
+  var days = Math.ceil(remaining / avg);
+  var d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toLocaleDateString(undefined, { month:"short", day:"numeric" });
+}
+
+function renderCurrentBook(){
+  var idx = state.currentBook;
+  var book = state.books[idx];
+  var card = document.getElementById("currentBookCard");
+  if(!book){ card.innerHTML = '<div class="empty-note">No book selected — pick one from your queue below.</div>'; return; }
+  var read = pagesReadForBook(idx);
+  var pct = book.pages ? Math.min(100, Math.round((read / book.pages) * 100)) : 0;
+  var finish = estimateFinish(idx);
+  card.innerHTML =
+    '<div style="font-size:16px;font-weight:600;">' + escapeHtml(book.title) + '</div>' +
+    '<div class="small-dim" style="margin-top:2px;">' + escapeHtml(book.author) + '</div>' +
+    '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+    '<div class="row-between" style="margin-top:6px;">' +
+      '<span class="small-dim">' + read + ' / ' + (book.pages||"?") + ' pages (' + pct + '%)</span>' +
+      '<span class="small-dim">' + (finish === "finished" ? "Finished 🎉" : (finish ? "~" + finish : "log a few days to estimate")) + '</span>' +
+    '</div>';
+}
+
+function renderQueue(){
+  var card = document.getElementById("queueCard");
+  card.innerHTML = "";
+  state.books.forEach(function(book, idx){
+    var read = pagesReadForBook(idx);
+    var pct = book.pages ? Math.min(100, Math.round((read / book.pages) * 100)) : 0;
+    var row = document.createElement("div");
+    row.className = "book-row" + (idx === state.currentBook ? " current" : "");
+    row.innerHTML =
+      '<div class="num">' + (idx+1) + '</div>' +
+      '<div class="info">' +
+        '<div class="title">' + escapeHtml(book.title) + '</div>' +
+        '<div class="author">' + escapeHtml(book.author) + '</div>' +
+        '<div class="prog">' + pct + '% · ' + read + '/' + (book.pages||"?") + ' pages</div>' +
+      '</div>' +
+      '<button class="pick" data-pick="' + idx + '">' + (idx === state.currentBook ? "current" : "read this") + '</button>';
+    card.appendChild(row);
+  });
+  card.querySelectorAll("[data-pick]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.currentBook = parseInt(btn.dataset.pick, 10);
+      save();
+      renderRead();
+    });
+  });
+}
+
+function renderLog(){
+  var list = document.getElementById("logList");
+  if(state.readLog.length === 0){
+    list.innerHTML = '<div class="empty-note">No entries yet. Log your first 5 pages above.</div>';
+    return;
+  }
+  list.innerHTML = "";
+  state.readLog.slice().reverse().forEach(function(e){
+    var book = state.books[e.bookIndex];
+    var div = document.createElement("div");
+    div.className = "log-entry";
+    div.innerHTML =
+      '<div class="meta"><span>' + e.date + '</span><span>' + (book? escapeHtml(book.title.split(":")[0]) : "") + ' · ' + e.pages + 'p</span></div>' +
+      (e.note ? '<div class="note">' + escapeHtml(e.note) + '</div>' : '');
+    list.appendChild(div);
+  });
+}
+
+function renderRead(){
+  renderCurrentBook();
+  renderQueue();
+  renderLog();
+}
+
+function escapeHtml(s){
+  return String(s||"").replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+
+document.getElementById("logPagesBtn").addEventListener("click", function(){
+  var pagesEl = document.getElementById("pagesInput");
+  var noteEl = document.getElementById("noteInput");
+  var pages = parseInt(pagesEl.value, 10);
+  if(!pages || pages <= 0){ toast("Enter a page count"); return; }
+  state.readLog.push({
+    date: todayKey(),
+    bookIndex: state.currentBook,
+    pages: pages,
+    note: noteEl.value.trim()
+  });
+  var day = getDay(todayKey());
+  day.checklist.reading = true;
+  save();
+  pagesEl.value = "";
+  noteEl.value = "";
+  renderRead();
+  renderToday();
+  toast("Logged " + pages + " pages");
+});
+
+document.getElementById("addBookBtn").addEventListener("click", function(){
+  var t = document.getElementById("newBookTitle").value.trim();
+  var a = document.getElementById("newBookAuthor").value.trim();
+  var p = parseInt(document.getElementById("newBookPages").value, 10) || 0;
+  if(!t){ toast("Give it a title"); return; }
+  state.books.push({ title:t, author:a || "—", pages:p });
+  save();
+  document.getElementById("newBookTitle").value = "";
+  document.getElementById("newBookAuthor").value = "";
+  document.getElementById("newBookPages").value = "";
+  renderRead();
+  toast("Added to queue");
+});
+
+/* ---------- RENDER: HEART ---------- */
+function renderHeart(){
+  var d = DISEASES[weekIndex(new Date()) % DISEASES.length];
+  document.getElementById("diseaseCard").innerHTML =
+    '<div class="disease-name">' + d.name + ' <span style="color:var(--text-dim);font-weight:400;font-size:14px;">— ' + d.meaning + '</span></div>' +
+    '<div class="disease-ar arabic">' + d.ar + '</div>' +
+    '<div class="disease-block"><b>This week, work on:</b> ' + d.cure + '</div>';
+
+  var q = IKHLAS_QUOTES[dayOfYear(new Date()) % IKHLAS_QUOTES.length];
+  document.getElementById("ikhlasQuote").innerHTML =
+    '“' + q.q + '”<div class="quote-src">— ' + q.s + '</div>';
+
+  if(state.lastTawbah){
+    var d2 = new Date(state.lastTawbah);
+    document.getElementById("lastTawbahLabel").textContent = "Last logged: " + d2.toLocaleDateString();
+  } else {
+    document.getElementById("lastTawbahLabel").textContent = "Not logged yet";
+  }
+
+  var day = getDay(todayKey());
+  document.getElementById("muhasabahInput").value = day.note || "";
+  document.getElementById("muhasabahSaved").textContent = day.checklist.muhasabah ? "Saved for today ✓" : "";
+}
+
+document.getElementById("tawbahBtn").addEventListener("click", function(){
+  state.lastTawbah = new Date().toISOString();
+  save();
+  renderHeart();
+  toast("May Allah accept it");
+});
+
+document.getElementById("saveMuhasabahBtn").addEventListener("click", function(){
+  var day = getDay(todayKey());
+  day.note = document.getElementById("muhasabahInput").value;
+  day.checklist.muhasabah = true;
+  save();
+  renderHeart();
+  renderToday();
+  toast("Saved");
+});
+
+/* ---------- NAV ---------- */
+document.querySelectorAll(".tab-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    showView(btn.dataset.view);
+  });
+});
+
+/* ---------- INIT ---------- */
+var state = load();
+renderToday();
+renderDhikr();
+renderRead();
+renderHeart();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+
+})();
+</script>
+
+</body>
+</html>
