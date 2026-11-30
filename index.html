@@ -557,7 +557,20 @@ var DEFAULT_BOOKS = [
   { title:"The Beginning of Guidance (Bidāyat al-Hidāya)", author:"Imam al-Ghazali", pages:120 },
   { title:"Purification of the Heart", author:"Hamza Yusuf", pages:200 },
   { title:"The Alchemy of Happiness", author:"Imam al-Ghazali", pages:220 },
-  { title:"Socratic Logic", author:"Peter Kreeft", pages:400 }
+  { title:"Socratic Logic", author:"Peter Kreeft", pages:400 },
+  { title:"Ihya Ulum al-Din — volumes on the heart", author:"Imam al-Ghazali", pages:500 },
+  { title:"The Study Quran", author:"Seyyed Hossein Nasr (ed.)", pages:2000 },
+  { title:"Nicomachean Ethics", author:"Aristotle", pages:300 },
+  { title:"The Sufi Path of Knowledge", author:"William Chittick (on Ibn Arabi)", pages:480 },
+  { title:"What the Seeker Needs", author:"Ibn Arabi", pages:150 },
+  { title:"Futuh al-Ghayb (Revelations of the Unseen)", author:"Abdul Qadir al-Jilani", pages:150 },
+  { title:"Al-Fath al-Rabbani (The Sublime Revelation)", author:"Abdul Qadir al-Jilani", pages:400 },
+  { title:"The Crisis of the Modern World", author:"René Guénon", pages:150 },
+  { title:"The Reign of Quantity and the Signs of the Times", author:"René Guénon", pages:280 },
+  { title:"The Devil's Delusion", author:"David Berlinski", pages:256 },
+  { title:"Nineteen Eighty-Four", author:"George Orwell", pages:328 },
+  { title:"Brave New World", author:"Aldous Huxley", pages:288 },
+  { title:"Plato — Apology, Phaedo & the Cave (Republic)", author:"Plato", pages:150 }
 ];
 
 var DISEASES = [
@@ -586,7 +599,9 @@ var TEACHINGS = [
   { q:"Modern life is built to keep your attention everywhere except on what actually matters. Reclaiming a few unhurried minutes for Allah each day is a quiet act of resistance.", s:"Shaykh Abdal Hakim Murad — on modernity" },
   { q:"Guard the five prayers like tent-pegs: pull one out and the whole structure you're relying on starts to sag, even if it isn't obvious yet.", s:"Habib Umar bin Hafiz — on the prayers" },
   { q:"A civilization that measures everything in quantity — speed, output, data — forgets the sacred. Read this as a diagnosis of modern life, not a theology: your creed stays plainly Sunni.", s:"René Guénon — on modernity, read with care" },
-  { q:"Knowledge that never turns into action is a kind of madness — read a little, then go act on the one line that struck you today.", s:"Imam al-Ghazali — to his student" }
+  { q:"Knowledge that never turns into action is a kind of madness — read a little, then go act on the one line that struck you today.", s:"Imam al-Ghazali — to his student" },
+  { q:"Adab isn't rigid etiquette — it's love expressing itself as right action. You'll know the right conduct for this moment once you remember who you're standing in front of.", s:"Shaykh Yahya Rhodus — on adab" },
+  { q:"Sacred knowledge that hasn't humbled you hasn't finished its work yet. Let today's learning soften your heart before it sharpens your arguments.", s:"Shaykh Yahya Rhodus — on seeking knowledge" }
 ];
 
 var ZIKR_LIST = [
@@ -636,7 +651,17 @@ function load(){
   try{ state = raw ? JSON.parse(raw) : null; }catch(e){ state = null; }
   if(!state) state = {};
   if(!state.days) state.days = {};
-  if(!state.books) state.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS)).map(function(b){ return Object.assign({ pagesRead:0 }, b); });
+  if(!state.books){
+    state.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS)).map(function(b){ return Object.assign({ pagesRead:0 }, b); });
+  } else {
+    // merge in any newly-added default books that aren't in the user's saved queue yet
+    var existingTitles = state.books.map(function(b){ return b.title; });
+    DEFAULT_BOOKS.forEach(function(b){
+      if(existingTitles.indexOf(b.title) === -1){
+        state.books.push(Object.assign({ pagesRead:0 }, b));
+      }
+    });
+  }
   if(typeof state.currentBook !== "number") state.currentBook = 0;
   if(!state.readLog) state.readLog = [];
   if(!state.lastTawbah) state.lastTawbah = null;
