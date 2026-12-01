@@ -186,6 +186,9 @@ h2.section-title:first-child{ margin-top:4px; }
 .wird-list{ display:none; font-size:13px; color:var(--text-dim); line-height:1.7; padding:4px 2px 0; }
 .wird-list.open{ display:block; }
 .wird-list .ar{ color:var(--text); font-size:17px; display:block; margin-bottom:1px; }
+.wird-list .translit{ color:var(--gold-dim); font-style:italic; font-size:12.5px; display:block; margin-bottom:3px; }
+.wird-list .dhikr-block{ margin-bottom:10px; }
+.wird-list .dhikr-block:last-of-type{ margin-bottom:0; }
 
 /* ===== ZIKR LIST (from the Zikr Counter app) ===== */
 .zikr-tap{
@@ -458,11 +461,31 @@ a.muted, .muted{ color:var(--text-dim); }
     <div class="card wird-box">
       <button class="wird-toggle" data-wird="morning">▸ Morning adhkar — what's in it</button>
       <div class="wird-list" id="wird-morning">
-        <span class="ar arabic">آية الكرسي</span>Ayat al-Kursi (once)<br><br>
-        <span class="ar arabic">قل هو الله أحد</span>Surah al-Ikhlas ×3<br>
-        <span class="ar arabic">قل أعوذ برب الفلق</span>Surah al-Falaq ×3<br>
-        <span class="ar arabic">قل أعوذ برب الناس</span>Surah an-Nas ×3<br><br>
-        <span class="ar arabic">سيد الاستغفار</span>Sayyid al-Istighfar, once<br><br>
+        <div class="dhikr-block">
+          <span class="ar arabic">آية الكرسي</span>
+          <span class="translit">Allāhu lā ilāha illā huwa, al-Ḥayyul-Qayyūm. Lā ta'khudhuhu sinatun wa lā nawm. Lahu mā fis-samāwāti wa mā fil-arḍ. Man dhal-ladhī yashfa'u 'indahu illā bi-idhnih. Ya'lamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bi shay'im-min 'ilmihi illā bimā shā'. Wasi'a kursiyyuhus-samāwāti wal-arḍ, wa lā ya'ūduhu ḥifẓuhumā wa Huwal-'Aliyyul-'Aẓīm.</span>
+          Ayat al-Kursi (once)
+        </div>
+        <div class="dhikr-block">
+          <span class="ar arabic">قل هو الله أحد</span>
+          <span class="translit">Qul huwa Allāhu aḥad. Allāhus-ṣamad. Lam yalid wa lam yūlad. Wa lam yakul-lahu kufuwan aḥad.</span>
+          Surah al-Ikhlas ×3
+        </div>
+        <div class="dhikr-block">
+          <span class="ar arabic">قل أعوذ برب الفلق</span>
+          <span class="translit">Qul a'ūdhu bi-Rabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-'uqad. Wa min sharri ḥāsidin idhā ḥasad.</span>
+          Surah al-Falaq ×3
+        </div>
+        <div class="dhikr-block">
+          <span class="ar arabic">قل أعوذ برب الناس</span>
+          <span class="translit">Qul a'ūdhu bi-Rabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.</span>
+          Surah an-Nas ×3
+        </div>
+        <div class="dhikr-block">
+          <span class="ar arabic">سيد الاستغفار</span>
+          <span class="translit">Allāhumma anta Rabbī, lā ilāha illā anta, khalaqtanī wa ana 'abduka, wa ana 'alā 'ahdika wa wa'dika mastaṭa't. A'ūdhu bika min sharri mā ṣana't, abū'u laka bini'matika 'alayya, wa abū'u bidhanbī, faghfir lī, fa innahu lā yaghfirudh-dhunūba illā ant.</span>
+          Sayyid al-Istighfar, once
+        </div>
         Or the full <b>Wird al-Latif</b> of Imam al-Haddad, if you have it.
       </div>
     </div>
